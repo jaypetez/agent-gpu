@@ -261,7 +261,10 @@ jobs:
     # any axe violation or test failure. The JSON results + dashboard screenshots
     # are uploaded as artifacts for review. The authoritative -race + coverage gate
     # lives in the `go` job; the Docker/inference smoke lives in the `compose` job.
-    runs-on: ubuntu-latest
+    # Pinned to ubuntu-24.04: ubuntu-latest now resolves to 26.04, on which the pinned
+    # Playwright cannot install Chromium ("Playwright does not support chromium on
+    # ubuntu26.04-x64").
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
