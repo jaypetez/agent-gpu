@@ -1124,7 +1124,7 @@ Pinned tool versions:
 
 | Tool                   | Version    |
 | ---------------------- | ---------- |
-| `templ`                | v0.3.1100  |
+| `templ`                | v0.3.1118  |
 | `tailwindcss`          | v4.1.16    |
 | `@playwright/test`     | v1.56.0    |
 | `@axe-core/playwright` | v4.10.2    |
