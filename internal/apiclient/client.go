@@ -103,12 +103,18 @@ func WithHTTPClient(h *http.Client) Option {
 
 // New returns a Client for baseURL authenticating with token. A trailing slash
 // on baseURL is trimmed so path joining is unambiguous. The default HTTP client
-// applies defaultTimeout; override it with WithHTTPClient.
+// applies defaultTimeout and owns a private clone of http.DefaultTransport, so
+// unrelated code calling CloseIdleConnections on the shared default transport
+// (httptest.Server.Close does) cannot break this client's in-flight requests;
+// override it with WithHTTPClient.
 func New(baseURL, token string, opts ...Option) *Client {
 	c := &Client{
 		baseURL: strings.TrimRight(baseURL, "/"),
 		token:   token,
-		http:    &http.Client{Timeout: defaultTimeout},
+		http: &http.Client{
+			Timeout:   defaultTimeout,
+			Transport: http.DefaultTransport.(*http.Transport).Clone(),
+		},
 	}
 	for _, opt := range opts {
 		opt(c)

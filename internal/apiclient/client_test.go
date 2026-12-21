@@ -561,3 +561,25 @@ func TestNoTokenOmitsAuthHeader(t *testing.T) {
 		t.Fatalf("expected no Authorization header, got %q", cap.auth)
 	}
 }
+
+// TestNewUsesPrivateTransport pins that the default client does not share
+// http.DefaultTransport: httptest.Server.Close calls CloseIdleConnections on the
+// default transport, which flaked parallel CLI tests ("transport connection
+// broken: http: CloseIdleConnections called") when every client shared it.
+func TestNewUsesPrivateTransport(t *testing.T) {
+	t.Parallel()
+	c := New("http://example.invalid", "agpu_test_secret")
+	if c.http.Timeout != defaultTimeout {
+		t.Fatalf("timeout = %v, want %v", c.http.Timeout, defaultTimeout)
+	}
+	tr, ok := c.http.Transport.(*http.Transport)
+	if !ok || tr == nil {
+		t.Fatalf("transport = %T, want a private *http.Transport", c.http.Transport)
+	}
+	if tr == http.DefaultTransport {
+		t.Fatal("client shares http.DefaultTransport; want a private clone")
+	}
+	if New("http://example.invalid", "t").http.Transport == c.http.Transport {
+		t.Fatal("two clients share one transport; want one per client")
+	}
+}
